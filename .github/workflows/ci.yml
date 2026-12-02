@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, refactor]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -87,12 +87,16 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - name: Install package + dev dependencies
-        run: pip install -e ".[dev]"
+      # The reference was recorded with JAX 0.10.2 on NCAR's Derecho (decision 105); other
+      # machines differ in the last bits, so here the bit-for-bit check is left out and every
+      # field must stay within the noise twins (decision 132)
+      - name: Install package + dev dependencies (JAX of the reference)
+        run: pip install -e ".[dev]" "jax==0.10.2" "jaxlib==0.10.2"
 
-      - name: Run regression test against committed reference
+      - name: Run regression test against committed reference (noise twin)
         run: |
           pytest tests/regression/ -m regression -q \
+            -k "not bit_identical" \
             --no-cov \
             --tb=short
 
@@ -140,11 +144,9 @@ jobs:
       - name: Run tests with coverage
         run: |
           pytest tests/fortran_validation/ -m "not slow" -q \
-            --cov=src \
+            --cov=clm_ml \
             --cov-report=xml \
             --cov-report=term-missing:skip-covered \
-            --ignore=CLM-ml_v1 \
-            --ignore=clubb_ML \
             --tb=short
 
       - name: Upload coverage to Codecov

@@ -1179,6 +1179,18 @@ Reason: the maintainer's choice (2026-11-02) over pinning 0.9.2; the bit-for-bit
 reference from the JAX version in use.
 Source: O72; maintainer, 2026-11-02.
 
+**132. GitHub CI checks the regression with the noise twin, on the reference's JAX**
+2026-12-02 · merge of pull request 81 · maintainer · in force · Departure from Fortran: no
+On GitHub's runners the regression job and the weekly suite install JAX 0.10.2 and leave out
+`test_bit_identical_to_reference` (`-k "not bit_identical"`); every field must still stay
+within the noise twins. Bit for bit stays a test run by hand on the reference machine
+(Derecho, CPU) before each commit, as decision 69 says. CI also runs on pull requests into
+`refactor`.
+Reason: the reference's last bits depend on the machine as well as the JAX version: on an x86
+runner, 58 fields differ from the reference by up to ~1e-13 with JAX 0.10.2 (76 with JAX
+0.12.1) while the noise twin passes, so a bit-for-bit job would always fail there.
+Source: review of pull request 81, 2026-12-02.
+
 ## H. Outputs, restarts and runs
 
 **72. Configurable output streams, accumulated inside the compiled chunk**

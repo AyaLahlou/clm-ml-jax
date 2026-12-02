@@ -363,3 +363,15 @@ def test_upgrade_moves_the_earlier_keys(chats_run_dir):
     assert (exp.run_file.time.length, exp.run_file.execution.restart_every) == (
         "50 steps", "end_of_run",
     )  # fmt: skip
+
+
+def test_new_outside_the_repository_refuses_repository_files(tmp_path, monkeypatch):
+    """An installed package has no data/ folder: a compset that uses the repository's files
+    is refused with an explanation, and no folder is written."""
+    import clm_ml.experiment as experiment
+
+    fake = tmp_path / "site-packages" / "clm_ml" / "experiment.py"
+    monkeypatch.setattr(experiment, "__file__", str(fake))
+    with pytest.raises(ConfigError, match="git checkout"):
+        new_experiment(tmp_path / "case", "chats7_1day")
+    assert not (tmp_path / "case").exists()

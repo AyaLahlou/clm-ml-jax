@@ -860,7 +860,17 @@ def new_experiment(
     repo = Path(__file__).resolve().parents[2]  # compset paths starting data/: the repository
 
     def place(text: str) -> str:
-        return relative_to(folder, str(repo / text)) if text.startswith("data/") else text
+        if not text.startswith("data/"):
+            return text
+        if not (repo / text).exists():
+            # an installed package (a wheel) has no data/ folder: the compset's files are in
+            # the repository only
+            raise ConfigError(
+                f"compset {compset!r} uses {text}, a file of the clm-ml-jax repository that "
+                f"is not in {repo}: run `clm-ml new` from a git checkout of the repository "
+                "(pip install -e .), or start from another compset and set the files yourself"
+            )
+        return relative_to(folder, str(repo / text))
 
     write_experiment(
         folder, run_file, domain_file, config, params,

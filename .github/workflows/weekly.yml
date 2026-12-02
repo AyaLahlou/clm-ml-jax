@@ -19,16 +19,16 @@ jobs:
           cache: pip
 
       - name: Install package + dev dependencies
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev]" "jax==0.10.2" "jaxlib==0.10.2"
 
+      # Bit for bit only on the reference machine (decision 132)
       - name: Run full test suite
         run: |
           pytest tests/ -v \
-            --cov=src \
+            -k "not bit_identical" \
+            --cov=clm_ml \
             --cov-report=xml \
             --cov-report=html:htmlcov \
-            --ignore=CLM-ml_v1 \
-            --ignore=clubb_ML \
             --ignore=tests/integration \
             --tb=short
 
