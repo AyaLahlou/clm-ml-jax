@@ -1,0 +1,17 @@
+include LICENSE
+include README.md
+include CITATION.cff
+
+# Package data needed at runtime: the RSL psihat look-up table and the compsets.
+include src/clm_ml/data/*.nc
+recursive-include src/clm_ml/compsets *.yaml
+
+# Keep the repository's input data, docs and tests out of the source distribution.
+prune data
+prune docs
+prune tests
+prune timing
+prune jobs
+global-exclude *.pyc
+global-exclude *.out
+global-exclude __pycache__

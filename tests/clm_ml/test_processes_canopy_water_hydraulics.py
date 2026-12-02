@@ -61,6 +61,24 @@ def test_wetted_fraction_limits():
     assert np.all(np.asarray(fdry)[np.asarray(dpai) == 0] == 0.0)
 
 
+def test_wetted_fraction_dry_and_wet_layers_as_fortran():
+    """Fortran's two branches: a layer without water (or with negative round-off) is dry,
+    fwet = 0 exactly and fdry = dlai/dpai; any positive water uses the power law; no plant
+    area gives 0. The gradient at zero water is finite."""
+    dpai = jnp.asarray([1.0, 1.0, 1.0, 1.0, 0.0])
+    ratio = jnp.asarray([0.0, -1e-12, 1e-35, 1.0, 1.0])  # water / capacity
+    fwet, fdry = canopy_water.wetted_fraction(ratio * dewmx * dpai, dpai, 0.5 * dpai)
+    np.testing.assert_array_equal(np.asarray(fwet)[[0, 1, 4]], 0.0)
+    np.testing.assert_array_equal(np.asarray(fdry)[[0, 1, 4]], [0.5, 0.5, 0.0])
+    np.testing.assert_allclose(
+        np.asarray(fwet)[2:4], [1e-35**fwet_exponent, maximum_leaf_wetted_fraction], rtol=1e-12
+    )
+    grad = jax.grad(lambda w: canopy_water.wetted_fraction(w, dpai, 0.5 * dpai)[0].sum())(
+        jnp.zeros(5)
+    )
+    assert np.all(np.isfinite(np.asarray(grad)))
+
+
 def _implicit_cases():
     """Water (as a fraction of the capacity) and demand (as a multiple of it) over many
     orders of magnitude, on a layer with plant area."""
