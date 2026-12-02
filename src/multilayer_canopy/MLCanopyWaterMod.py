@@ -17,7 +17,10 @@ Differentiability notes
 * All ``np.`` operations replaced by ``jnp.``; ``math.tanh`` → ``jnp.tanh``.
 * ``int(ncan[p])`` and ``slice(1, ncan+1)`` replaced by full static slices
   ``[p, 1:]`` over ``nlevmlcan`` layers; inactive layers are masked by
-  ``dpai == 0``.
+  ``dpai > 0`` **and** ``ic <= ncan`` (:func:`_active_layers`). Layers above
+  ``ncan`` are never set and keep ``spval`` (1e36 > 0), so ``dpai > 0`` alone
+  counted them as leaf layers: when it rained they dripped ~1e33 kg m-2 s-1
+  each into ``qflx_tflrain`` and ``CanopyEvaporation`` gave h2ocan ~1e109.
 * Python ``if`` on traced values (``total_precip > 0``, ``n > 0``) replaced
   by ``jnp.where`` with safe denominators.
 * ``int(np.sum(has_pai))`` replaced by ``jnp.sum(has_pai)`` with a JAX
@@ -42,6 +45,17 @@ from multilayer_canopy.MLclm_varcon import (  # noqa: F401
 )
 from multilayer_canopy.MLclm_varctl import dtime_ml  # noqa: F401
 from multilayer_canopy.MLclm_varpar import isha, isun  # noqa: F401
+
+
+def _active_layers(mlcanopy_inst: mlcanopy_type, p: int, dpai_v: jnp.ndarray) -> jnp.ndarray:
+    """Layers 1..nlevmlcan that hold plant area: ``dpai > 0`` and ``ic <= ncan``.
+
+    Fortran loops ``do ic = 1, ncan(p)`` with ``if (dpai(p,ic) > 0)``. Layers above
+    ``ncan`` keep the ``spval`` fill and must not count. ``ncan`` may be traced.
+    """
+    ic = jnp.arange(1, dpai_v.shape[0] + 1)
+    return (dpai_v > 0.0) & (ic <= mlcanopy_inst.ncan_canopy[p])
+
 
 # ---------------------------------------------------------------------------
 # Public: wetted fraction of canopy
@@ -91,7 +105,7 @@ def CanopyWettedFraction(
         h2ocan_v = mlcanopy_inst.h2ocan_profile[p, 1:]
         dlai_v = mlcanopy_inst.dlai_profile[p, 1:]
 
-        has_pai = dpai_v > 0.0
+        has_pai = _active_layers(mlcanopy_inst, p, dpai_v)
         dpai_safe = jnp.where(has_pai, dpai_v, 1.0)  # avoid /0
         h2ocanmx = dewmx * dpai_safe
 
@@ -212,7 +226,7 @@ def CanopyInterception(
         dpai_v = mlcanopy_inst.dpai_profile[p, 1:]
         h2ocan_bef_v = mlcanopy_inst.h2ocan_bef_profile[p, 1:]
 
-        has_pai = dpai_v > 0.0
+        has_pai = _active_layers(mlcanopy_inst, p, dpai_v)
         n_active = jnp.sum(has_pai.astype(jnp.float32))  # JAX scalar
         n_safe = jnp.maximum(n_active, 1.0)  # avoid /0
 
@@ -300,7 +314,7 @@ def CanopyEvaporation(
         fracsun_v = mlcanopy_inst.fracsun_profile[p, 1:]
         h2o_v = h2ocan[p, 1:]
 
-        has_pai = dpai_v > 0.0
+        has_pai = _active_layers(mlcanopy_inst, p, dpai_v)
         # factor = dpai * mmh2o * dtime; zero on empty layers (no division)
         factor_v = jnp.where(has_pai, dpai_v, 0.0) * mmh2o * dtime
 
