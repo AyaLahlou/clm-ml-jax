@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import sys
 import warnings
-from types import SimpleNamespace
 from pathlib import Path
+from types import SimpleNamespace
 
 import jax
 
@@ -37,8 +37,10 @@ def test_jax_constants_are_float64_and_exact():
     assert clm_varcon.get_constant("ispval", as_jax=True).dtype == jnp.int32
 
 
-@pytest.mark.parametrize("make", [lambda: CanopyStateType.init_allocate(0, 2),
-                                  lambda: CanopyStateType.create_canopy_state(3)])
+@pytest.mark.parametrize(
+    "make",
+    [lambda: CanopyStateType.init_allocate(0, 2), lambda: CanopyStateType.create_canopy_state(3)],
+)
 def test_canopy_state_keeps_lai_exactly(make):
     cs = make()
     for f in cs._fields:
@@ -49,10 +51,13 @@ def test_canopy_state_keeps_lai_exactly(make):
     assert float(elai[1]) == LAI
 
 
-@pytest.mark.parametrize("make", [
-    lambda: SurfaceAlbedoType.init_surface_albedo_state(2, 2),
-    lambda: SurfaceAlbedoType.init_allocate(SimpleNamespace(begp=0, endp=1, begc=0, endc=1)),
-])
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda: SurfaceAlbedoType.init_surface_albedo_state(2, 2),
+        lambda: SurfaceAlbedoType.init_allocate(SimpleNamespace(begp=0, endp=1, begc=0, endc=1)),
+    ],
+)
 def test_surface_albedo_is_float64(make):
     sa = make()
     for f in sa._fields:
