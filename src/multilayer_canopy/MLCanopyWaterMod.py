@@ -46,6 +46,7 @@ from multilayer_canopy.MLclm_varcon import (  # noqa: F401
 from multilayer_canopy.MLclm_varctl import dtime_ml  # noqa: F401
 from multilayer_canopy.MLclm_varpar import isha, isun  # noqa: F401
 
+
 def _active_layers(mlcanopy_inst: mlcanopy_type, p: int, dpai_v: jnp.ndarray) -> jnp.ndarray:
     """Layers 1..nlevmlcan that hold plant area: ``dpai > 0`` and ``ic <= ncan``.
 

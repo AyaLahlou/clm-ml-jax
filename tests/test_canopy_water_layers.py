@@ -68,7 +68,7 @@ def test_throughfall_is_finite_and_conserves_rain():
     tfl = float(m.qflx_tflrain_canopy[P])
     assert np.isfinite(tfl)
     assert 0.0 <= tfl <= RAIN
-    stored = float(jnp.sum(m.h2ocan_profile[P, 1:NCAN + 1]))  # started at 0
+    stored = float(jnp.sum(m.h2ocan_profile[P, 1 : NCAN + 1]))  # started at 0
     np.testing.assert_allclose(tfl + stored / dtime_ml, RAIN, rtol=1e-12)
 
 
@@ -78,16 +78,16 @@ def test_interception_goes_to_leaf_layers_only():
     per_layer = RAIN * fpi * dtime_ml / 4  # 4 layers have leaves
     expect = np.minimum(per_layer, dewmx * DPAI[:4])
     np.testing.assert_allclose(np.asarray(m.h2ocan_profile[P, 1:5]), expect, rtol=1e-12)
-    np.testing.assert_array_equal(np.asarray(m.h2ocan_profile[P, 5:NCAN + 1]), 0.0)
+    np.testing.assert_array_equal(np.asarray(m.h2ocan_profile[P, 5 : NCAN + 1]), 0.0)
 
 
 def test_evaporation_and_wetted_fraction_stay_finite():
     m = CanopyInterception(1, (P,), _canopy())
     m = CanopyEvaporation(1, (P,), m)
     m = CanopyWettedFraction(1, (P,), m)
-    h = np.asarray(m.h2ocan_profile[P, 1:NCAN + 1])
+    h = np.asarray(m.h2ocan_profile[P, 1 : NCAN + 1])
     assert np.all(np.isfinite(h)) and np.abs(h).max() < 1.0
-    f = np.asarray(m.fwet_profile[P, 1:NCAN + 1])
+    f = np.asarray(m.fwet_profile[P, 1 : NCAN + 1])
     assert np.all((f >= 0.0) & (f <= 1.0))
 
 
