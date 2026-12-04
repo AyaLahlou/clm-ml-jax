@@ -90,9 +90,11 @@ jobs:
       - name: Install package + dev dependencies
         run: pip install -e ".[dev]"
 
-      - name: Run regression test against committed reference
+      # The bitwise CHATS7 reference was recorded on NCAR Derecho.
+      # Hosted runners verify the same fields within the noise-twin tolerance.
+      - name: Run portable regressions against committed references
         run: |
-          pytest tests/regression/ -m regression -q \
+          pytest tests/regression/ -m regression -k "not test_bit_identical_to_reference" -q \
             --no-cov \
             --tb=short
 
