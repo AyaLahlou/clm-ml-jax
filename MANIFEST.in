@@ -1,0 +1,14 @@
+include LICENSE
+include README.md
+
+# Ship the RSL psihat look-up table (required at runtime).
+include src/clm_ml/data/*.nc
+
+# Keep large research/validation artifacts and tower-forcing inputs out of the
+# distribution — they are not needed by the importable library and would bloat
+# the sdist by ~90 MB.
+prune data/input_files
+global-exclude *.pyc
+global-exclude *.out
+prune src/**/__pycache__
+prune **/*.egg-info

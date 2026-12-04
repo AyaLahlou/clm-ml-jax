@@ -1,6 +1,6 @@
 # CLM-ML-JAX: the CLM-ml v2 multilayer canopy model in JAX
 
-[![CI](https://github.com/linniahawkins/clm-ml-jax/actions/workflows/ci.yml/badge.svg)](https://github.com/linniahawkins/clm-ml-jax/actions/workflows/ci.yml)
+[![CI](https://github.com/AyaLahlou/clm-ml-jax/actions/workflows/ci.yml/badge.svg)](https://github.com/AyaLahlou/clm-ml-jax/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: BSD-3](https://img.shields.io/badge/License-BSD--3-green.svg)](LICENSE)
 
@@ -20,7 +20,7 @@ tower, examples, how the model works, every setting).
 You need Python 3.11 or newer and git.
 
 ```bash
-git clone https://github.com/linniahawkins/clm-ml-jax.git
+git clone https://github.com/AyaLahlou/clm-ml-jax.git
 cd clm-ml-jax
 pip install -e .            # the clm_ml package and the clm-ml command
 clm-ml --help
@@ -165,4 +165,4 @@ Please cite the software (`CITATION.cff`) and the model it translates:
 ## License
 
 BSD-3-Clause. See [LICENSE](LICENSE). Bugs and questions:
-[open an issue](https://github.com/linniahawkins/clm-ml-jax/issues).
+[open an issue](https://github.com/AyaLahlou/clm-ml-jax/issues).

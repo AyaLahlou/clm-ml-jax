@@ -7,6 +7,7 @@ name = "clm-ml-jax"
 version = "0.1.0"
 description = "JAX translation of CLM-ml v2, the multilayer canopy model for the Community Land Model"
 authors = [{ name = "Linnia Hawkins" }, { name = "Aya Lahlou" }]
+readme = "README.md"
 requires-python = ">=3.11"
 license = "BSD-3-Clause"
 dependencies = [

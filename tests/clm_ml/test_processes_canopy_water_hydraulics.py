@@ -181,3 +181,21 @@ def test_leaf_water_potential_relaxes_to_steady_state():
     steady = -0.3 - head * zs[:, None] - 1000.0 * tr / jnp.maximum(lsc, 1e-30)[:, None]
     np.testing.assert_allclose(np.asarray(lwp)[1:3], np.asarray(steady)[1:3], rtol=1e-12)
     assert np.all(np.asarray(lwp)[np.asarray(dpai) == 0] == 0.0)
+
+
+def test_explicit_wetted_fraction_preserves_fortran_dry_branch():
+    dpai = jnp.array([1.0, 1.0, 1.0, 1.0, 0.0])
+    water_ratio = jnp.array([0.0, -1e-12, 1e-35, 1.0, 1.0])
+    water = dewmx * water_ratio
+    dlai = 0.5 * dpai
+    fwet, fdry = canopy_water.wetted_fraction(water, dpai, dlai)
+
+    dry_or_inactive = jnp.array([0, 1, 4])
+    np.testing.assert_array_equal(fwet[dry_or_inactive], 0.0)
+    np.testing.assert_array_equal(fdry[dry_or_inactive], [0.5, 0.5, 0.0])
+    np.testing.assert_allclose(
+        fwet[2:4], [1e-35**fwet_exponent, maximum_leaf_wetted_fraction], rtol=1e-12, atol=0.0
+    )
+    gradient = jax.grad(lambda w: canopy_water.wetted_fraction(w, dpai, dlai)[0].sum())(water)
+    np.testing.assert_array_equal(gradient[dry_or_inactive], 0.0)
+    assert np.isfinite(gradient).all()

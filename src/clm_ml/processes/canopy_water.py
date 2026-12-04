@@ -47,11 +47,12 @@ def wetted_fraction(h2ocan: Array, dpai: Array, dlai: Array) -> tuple[Array, Arr
     has_pai = dpai > 0.0
     dpai_safe = jnp.where(has_pai, dpai, 1.0)  # avoid /0
     h2ocanmx = dewmx * dpai_safe
-    # The base of the fractional power has a tiny floor: 0^0.67 has an infinite derivative,
-    # which the jnp.where below would turn into a NaN gradient
-    fwet_base = jnp.maximum(h2ocan / h2ocanmx, 1.0e-30)
+    # Evaluate the fractional power on a safe base for dry layers.
+    water_ratio = h2ocan / h2ocanmx
+    is_wet = has_pai & (water_ratio > 0.0)
+    fwet_base = jnp.where(is_wet, water_ratio, 1.0)
     fwet = jnp.where(
-        has_pai, jnp.minimum(fwet_base**fwet_exponent, maximum_leaf_wetted_fraction), 0.0
+        is_wet, jnp.minimum(fwet_base**fwet_exponent, maximum_leaf_wetted_fraction), 0.0
     )
     fdry = jnp.where(has_pai, (1.0 - fwet) * dlai / dpai_safe, 0.0)
     return fwet, fdry
