@@ -1,23 +1,7 @@
-# Claude-specific files
+# Claude Code local settings
 .claude/
-CLAUDE.md
-CLM-ml_v1/
-clubb_ML/
-tests/integration/
-
-# Internal development tools (not part of the land model)
-jax-agents/
-
-# Integration test log files (generated outputs)
-tests/integration/comparison_*.log
 
 # Python
-docs/
-bashscripts/
-Paper/
-prompts/
-Domain-Litterature/
-logs/
 __pycache__/
 *.py[cod]
 *$py.class
@@ -26,8 +10,6 @@ __pycache__/
 build/
 develop-eggs/
 dist/
-diags/
-downloads/
 eggs/
 .eggs/
 lib/
@@ -130,8 +112,9 @@ dmypy.json
 Thumbs.db
 *.err
 
-#plots
-comparison_plots/
+# outputs of the runs in configs/
+configs/*/output/
 
-
-Paper/jaxes_paper/
+# Documentation build and the generated settings reference
+docs/_build/
+docs/reference/settings.md

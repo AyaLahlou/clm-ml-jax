@@ -1,0 +1,27 @@
+# Compset for `clm-ml new DIR --from chats7_1day`: the settings that differ from the defaults.
+# `new` writes the four complete files. Relative paths starting with data/ are in the
+# repository (the CHATS7 input files are not installed with the package).
+description: >-
+  CHATS7, 1 May 2007: one day at the CHATS walnut orchard (Dixon, California), the CLM-ml v2
+  test case of Bonan, Burns & Patton (2026). The quickest complete run.
+run:
+  time: {start: 2007-05-01T00:00, length: 1 day}
+  forcing:
+    meteorology:
+      files: [data/input_files/tower-forcing/CHATS7/2007-05.nc]
+    clm_history:
+      file: data/input_files/clm5_0/CHATS7/CHATS_A15.clm2.h1.2007-04-01-00000_22Jul25.nc
+      start: 2007-04-01T00:00
+    soil_water:
+      adjustment:
+        file: data/input_files/clm5_0/CHATS7/CHATS_soil_moisture_correction_29Jul25.nc
+        levels: 3
+  output:
+    directory: output
+    streams:
+    - {name: halfhourly, frequency: step, statistic: mean, variables: [all], level: [patch]}
+domain:
+  type: towers
+  towers: [chats7]                 # compsets/towers/chats7.yaml
+model: {}
+params: chats                      # compsets/params/chats.yaml

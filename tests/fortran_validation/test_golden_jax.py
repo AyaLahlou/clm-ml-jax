@@ -24,7 +24,6 @@ binding and restore it after the call.
 
 from __future__ import annotations
 
-import contextlib
 import json
 import math
 import os
@@ -61,17 +60,18 @@ def _import_jax_modules():
 
     mods = {}
     for name in [
-        "multilayer_canopy.MLWaterVaporMod",
-        "multilayer_canopy.MLMathToolsMod",
-        "multilayer_canopy.MLLeafPhotosynthesisMod",
-        "multilayer_canopy.MLCanopyTurbulenceMod",
-        "multilayer_canopy.MLLeafHeatCapacityMod",
-        "multilayer_canopy.MLLeafBoundaryLayerMod",
-        "multilayer_canopy.MLRungeKuttaMod",
-        "multilayer_canopy.MLclm_varcon",
-        "multilayer_canopy.MLclm_varctl",
-        "clm_src_main.clm_varcon",
-        "clm_share.shr_orb_mod",
+        "clm_ml.processes.water_vapor",
+        "clm_ml.processes.math",
+        "clm_ml.processes.photosynthesis",
+        "clm_ml.processes.turbulence",
+        "clm_ml.processes.leaf_heat_capacity",
+        "clm_ml.processes.canopy_water",
+        "clm_ml.processes.leaf_boundary_layer",
+        "clm_ml.processes.integrators",
+        "clm_ml.processes.nitrogen_profile",
+        "clm_ml.state",
+        "clm_ml.processes.constants",
+        "clm_ml.processes.orbit",
     ]:
         mods[name] = importlib.import_module(name)
     return mods
@@ -88,86 +88,64 @@ def _get(mod_dotted: str):
 
 
 # ---------------------------------------------------------------------------
-# Helper: temporary module-global override
-# ---------------------------------------------------------------------------
-
-
-@contextlib.contextmanager
-def _override(module_path: str, attr: str, value):
-    """Temporarily set a module-level name and restore it afterward."""
-    mod = _get(module_path)
-    old = getattr(mod, attr)
-    setattr(mod, attr, value)
-    try:
-        yield
-    finally:
-        setattr(mod, attr, old)
-
-
-# ---------------------------------------------------------------------------
 # Adapters — one per executable
 # ---------------------------------------------------------------------------
 
 
 def _adapt_satvap(inp: dict) -> dict:
-    SatVap = _get("multilayer_canopy.MLWaterVaporMod").SatVap
+    SatVap = _get("clm_ml.processes.water_vapor").sat_vap
     es, desdt = SatVap(inp["t"])
     return {"es": float(es), "desdt": float(desdt)}
 
 
 def _adapt_latvap(inp: dict) -> dict:
-    LatVap = _get("multilayer_canopy.MLWaterVaporMod").LatVap
+    LatVap = _get("clm_ml.processes.water_vapor").lat_vap
     lam = LatVap(inp["t"])
     return {"lambda": float(lam)}
 
 
 def _adapt_quadratic(inp: dict) -> dict:
-    quadratic = _get("multilayer_canopy.MLMathToolsMod").quadratic
+    quadratic = _get("clm_ml.processes.math").quadratic
     r1, r2 = quadratic(inp["a"], inp["b"], inp["c"])
     return {"r1": float(r1), "r2": float(r2)}
 
 
 def _adapt_log_gamma(inp: dict) -> dict:
-    log_gamma_function = _get("multilayer_canopy.MLMathToolsMod").log_gamma_function
+    log_gamma_function = _get("clm_ml.processes.math").log_gamma_function
     return {"gammaln": float(log_gamma_function(inp["x"]))}
 
 
 def _adapt_beta_function(inp: dict) -> dict:
-    beta_function = _get("multilayer_canopy.MLMathToolsMod").beta_function
+    beta_function = _get("clm_ml.processes.math").beta_function
     return {"beta": float(beta_function(inp["a"], inp["b"]))}
 
 
 def _adapt_beta_pdf(inp: dict) -> dict:
-    beta_distribution_pdf = _get("multilayer_canopy.MLMathToolsMod").beta_distribution_pdf
+    beta_distribution_pdf = _get("clm_ml.processes.math").beta_distribution_pdf
     return {"beta_pdf": float(beta_distribution_pdf(inp["a"], inp["b"], inp["x"]))}
 
 
 def _adapt_beta_cdf(inp: dict) -> dict:
-    beta_distribution_cdf = _get("multilayer_canopy.MLMathToolsMod").beta_distribution_cdf
+    beta_distribution_cdf = _get("clm_ml.processes.math").beta_distribution_cdf
     return {"beta_cdf": float(beta_distribution_cdf(inp["a"], inp["b"], inp["x"]))}
 
 
 def _adapt_tridiag(inp: dict) -> dict:
-    """tridiag uses 1-based indexing: prepend a sentinel 0 to each array."""
-    tridiag = _get("multilayer_canopy.MLMathToolsMod").tridiag
+    """tridiag takes 0-based rows; the golden outputs are named u_1..u_n (Fortran's rows).
+    Fortran's unguarded pivots (the guarded variant: tests/clm_ml/test_processes_math.py)."""
+    tridiag = _get("clm_ml.processes.math").tridiag
     n = int(inp["n"])
 
-    # Golden arrays are 0-indexed length-n; JAX tridiag wants 1-based length-(n+1)
-    def _pad(key):
-        arr_raw = inp.get(key, [0.0] * n)
-        return jnp.array([0.0] + list(arr_raw), dtype=jnp.float64)
+    def _arr(key):
+        return jnp.array(inp.get(key, [0.0] * n)[:n], dtype=jnp.float64)
 
-    a = _pad("a")
-    b = _pad("b")
-    c = _pad("c")
-    r = _pad("r")
-    u = tridiag(a, b, c, r, n)
-    return {f"u_{i}": float(u[i]) for i in range(1, n + 1)}
+    u = tridiag(_arr("a"), _arr("b"), _arr("c"), _arr("r"))
+    return {f"u_{i + 1}": float(u[i]) for i in range(n)}
 
 
 def _adapt_tridiag_2eq(inp: dict) -> dict:
     """tridiag_2eq uses 0-based indexing; missing off-diagonal keys default to 0."""
-    tridiag_2eq = _get("multilayer_canopy.MLMathToolsMod").tridiag_2eq
+    tridiag_2eq = _get("clm_ml.processes.math").tridiag_2eq
     n = int(inp["n"])
 
     def _arr(key):
@@ -194,71 +172,82 @@ def _adapt_tridiag_2eq(inp: dict) -> dict:
 
 
 def _adapt_ft(inp: dict) -> dict:
-    _ft = _get("multilayer_canopy.MLLeafPhotosynthesisMod")._ft
+    _ft = _get("clm_ml.processes.photosynthesis").ft
     return {"ans": float(_ft(inp["tl"], inp["ha"]))}
 
 
 def _adapt_fth(inp: dict) -> dict:
-    _fth = _get("multilayer_canopy.MLLeafPhotosynthesisMod")._fth
+    _fth = _get("clm_ml.processes.photosynthesis").fth
     return {"ans": float(_fth(inp["tl"], inp["hd"], inp["se"], inp["c"]))}
 
 
 def _adapt_fth25(inp: dict) -> dict:
-    _fth25 = _get("multilayer_canopy.MLLeafPhotosynthesisMod")._fth25
+    _fth25 = _get("clm_ml.processes.photosynthesis").fth25
     return {"ans": float(_fth25(inp["hd"], inp["se"]))}
 
 
 def _adapt_realized_rate(inp: dict) -> dict:
-    photo_mod = _get("multilayer_canopy.MLLeafPhotosynthesisMod")
-    colim_in = int(inp["colim_type_in"])
-    with _override("multilayer_canopy.MLLeafPhotosynthesisMod", "colim_type", colim_in):
-        agross = photo_mod._RealizedRate(inp["c3psn"], inp["ac"], inp["aj"], inp["ap"])
+    """``realized_rate`` takes the pathway and co-limitation as switches."""
+    photo = _get("clm_ml.processes.photosynthesis")
+    agross = photo.realized_rate(
+        inp["ac"],
+        inp["aj"],
+        inp["ap"],
+        c3=round(inp["c3psn"]) == 1,
+        colimitation=int(inp["colim_type_in"]) == 1,
+    )
     return {"agross": float(agross)}
 
 
 def _adapt_phim_monin_obukhov(inp: dict) -> dict:
-    turb = _get("multilayer_canopy.MLCanopyTurbulenceMod")
+    turb = _get("clm_ml.processes.turbulence")
     zeta = inp["zeta"]
     return {
-        "phim": float(turb._phim_monin_obukhov(zeta)),
-        "phic": float(turb._phic_monin_obukhov(zeta)),
+        "phim": float(turb.phim_monin_obukhov(zeta)),
+        "phic": float(turb.phic_monin_obukhov(zeta)),
     }
 
 
 def _adapt_psim_monin_obukhov(inp: dict) -> dict:
-    turb = _get("multilayer_canopy.MLCanopyTurbulenceMod")
+    turb = _get("clm_ml.processes.turbulence")
     zeta = inp["zeta"]
     return {
-        "psim": float(turb._psim_monin_obukhov(zeta)),
-        "psic": float(turb._psic_monin_obukhov(zeta)),
+        "psim": float(turb.psim_monin_obukhov(zeta)),
+        "psic": float(turb.psic_monin_obukhov(zeta)),
     }
 
 
 def _adapt_get_beta(inp: dict) -> dict:
-    turb = _get("multilayer_canopy.MLCanopyTurbulenceMod")
-    beta = turb._GetBeta(inp["beta_neutral"], inp["LcL"])
+    turb = _get("clm_ml.processes.turbulence")
+    beta = turb.beta_stability(inp["beta_neutral"], inp["LcL"])
     return {"beta": float(beta)}
 
 
 def _adapt_get_prsc(inp: dict) -> dict:
-    """_GetPrSc reads sparse_canopy_type from its module namespace."""
-    turb = _get("multilayer_canopy.MLCanopyTurbulenceMod")
-    varcon = _get("multilayer_canopy.MLclm_varcon")
-    sparse_in = int(inp["sparse_canopy_type_in"])
-    with _override("multilayer_canopy.MLCanopyTurbulenceMod", "sparse_canopy_type", sparse_in):
-        PrSc = turb._GetPrSc(inp["beta_neutral"], varcon.beta_neutral_max, inp["LcL"])
+    """``prandtl_schmidt`` takes the sparse-canopy switch as an argument."""
+    turb = _get("clm_ml.processes.turbulence")
+    sparse_in = int(inp["sparse_canopy_type_in"]) == 1
+    PrSc = turb.prandtl_schmidt(inp["beta_neutral"], inp["LcL"], sparse_in)
     return {"PrSc": float(PrSc)}
 
 
 def _adapt_get_psi_rsl(inp: dict) -> dict:
-    """_GetPsiRSL_scalar uses RSL lookup tables (initialized in conftest)."""
+    """``psi_rsl`` with the package's RSL lookup tables (read in conftest)."""
     from tests.fortran_validation.conftest import RSL_AVAILABLE
 
     if not RSL_AVAILABLE:
         pytest.skip("RSL psihat lookup tables unavailable (netCDF4 load failed)")
-    turb = _get("multilayer_canopy.MLCanopyTurbulenceMod")
-    psim, psic, psim2, psim_hat2 = turb._GetPsiRSL_scalar(
-        inp["za"], inp["hc"], inp["disp"], inp["obu"], inp["beta"], inp["PrSc"]
+    turb = _get("clm_ml.processes.turbulence")
+    from clm_ml.io.rsl_tables import default_rsl_tables
+
+    psim, psic, psim2, psim_hat2 = turb.psi_rsl(
+        inp["za"],
+        inp["hc"],
+        inp["disp"],
+        inp["obu"],
+        inp["beta"],
+        inp["PrSc"],
+        default_rsl_tables(),
     )
     return {
         "psim": float(psim),
@@ -269,98 +258,52 @@ def _adapt_get_psi_rsl(inp: dict) -> dict:
 
 
 def _adapt_wetted_fraction(inp: dict) -> dict:
-    """
-    CanopyWettedFraction inner math (single layer).
-
-    The public JAX function takes mlcanopy_type state; here we apply the
-    per-layer formula directly using constants from MLclm_varcon.
-    """
-    varcon = _get("multilayer_canopy.MLclm_varcon")
-    h2ocan = float(inp["h2ocan"])
-    dpai = float(inp["dpai"])
-    dlai = float(inp["dlai"])
-
-    if dpai <= 0.0:
-        return {"fwet": 0.0, "fdry": 0.0}
-
-    h2ocanmx = varcon.dewmx * dpai
-    fwet_base = max(h2ocan / h2ocanmx, 1.0e-30)
-    fwet = min(fwet_base**varcon.fwet_exponent, varcon.maximum_leaf_wetted_fraction)
-    fdry = (1.0 - fwet) * dlai / dpai
-    return {"fwet": fwet, "fdry": fdry}
+    """CanopyWettedFraction for a single layer (``clm_ml.processes.canopy_water``)."""
+    wetted_fraction = _get("clm_ml.processes.canopy_water").wetted_fraction
+    fwet, fdry = wetted_fraction(
+        jnp.array([inp["h2ocan"]]), jnp.array([inp["dpai"]]), jnp.array([inp["dlai"]])
+    )
+    return {"fwet": float(fwet[0]), "fdry": float(fdry[0])}
 
 
 def _adapt_leaf_boundary_layer(inp: dict) -> dict:
-    """
-    LeafBoundaryLayer inner kernel (_gb_layer) for a single layer.
-
-    Computes molecular diffusivity correction from tref and pref, then
-    calls the per-layer kernel with gb_type set from the golden input.
-    gb_type is a module-local binding in MLLeafBoundaryLayerMod.
-    """
-    lbl_mod = _get("multilayer_canopy.MLLeafBoundaryLayerMod")
-    varcon = _get("multilayer_canopy.MLclm_varcon")
-    clm_var = _get("clm_src_main.clm_varcon")
-
-    d = float(inp["d"])
-    u = float(inp["u"])
-    tleaf = float(inp["tleaf"])
-    tair = float(inp["tair"])
-    tref = float(inp["tref"])
-    pref = float(inp["pref"])
-    rhomol = float(inp["rhomol"])
-    gb_in = int(inp["gb_type_in"])
-
-    tfrz = clm_var.tfrz
-    fac = 101325.0 / pref * (tref / tfrz) ** 1.81
-    visc = varcon.visc0 * fac
-    dh = varcon.dh0 * fac
-    dv = varcon.dv0 * fac
-    dc = varcon.dc0 * fac
-    dv_dh = dv / dh
-    dc_dh = dc / dh
-
-    with _override("multilayer_canopy.MLLeafBoundaryLayerMod", "gb_type", gb_in):
-        gbh, gbv, gbc = lbl_mod._gb_layer(
-            jnp.asarray(1.0),  # dpai > 0 so the layer is active
-            jnp.asarray(u),
-            jnp.asarray(tair),
-            jnp.asarray(tleaf),
-            visc,
-            dh,
-            dv_dh,
-            dc_dh,
-            d,
-            rhomol,
-        )
-
-    return {"gbh": float(gbh), "gbv": float(gbv), "gbc": float(gbc)}
+    """``leaf_boundary_layer`` for one layer with plant area and one leaf; the regime from
+    the golden input's ``gb_type``."""
+    lbl = _get("clm_ml.processes.leaf_boundary_layer")
+    regime = {1: "laminar", 2: "turbulent", 3: "free_convection"}[int(inp["gb_type_in"])]
+    g = lbl.leaf_boundary_layer(
+        jnp.array([1.0]),  # dpai > 0 so the layer is active
+        jnp.array([float(inp["u"])]),
+        jnp.array([float(inp["tair"])]),
+        jnp.array([[float(inp["tleaf"])]]),
+        float(inp["pref"]),
+        float(inp["tref"]),
+        float(inp["rhomol"]),
+        float(inp["d"]),
+        regime=regime,
+    )
+    return {"gbh": float(g.gbh[0, 0]), "gbv": float(g.gbv[0, 0]), "gbc": float(g.gbc[0, 0])}
 
 
 def _adapt_leaf_heat_capacity(inp: dict) -> dict:
-    """
-    LeafHeatCapacity inner kernel (_cpleaf_layer) for a single layer.
-
-    dpai is set to 1.0 so the layer is active (the mask dpai > 0 is True).
-    """
-    lbl_mod = _get("multilayer_canopy.MLLeafHeatCapacityMod")
-    sla = float(inp["sla"])
-    cpleaf = lbl_mod._cpleaf_layer(jnp.asarray(1.0), jnp.asarray(sla))
-    return {"cpleaf": float(cpleaf)}
+    """LeafHeatCapacity for a single layer with plant area (``dpai = 1``)."""
+    leaf_heat_capacity = _get("clm_ml.processes.leaf_heat_capacity").leaf_heat_capacity
+    cpleaf = leaf_heat_capacity(jnp.array([1.0]), jnp.asarray(float(inp["sla"])))
+    return {"cpleaf": float(cpleaf[0])}
 
 
 def _adapt_runge_kutta_ini(inp: dict) -> dict:
-    """RungeKuttaIni returns (a, b, c) coefficient arrays for the selected RK method.
+    """RungeKuttaIni: the Butcher tableau (a, b, c) of the Fortran default
+    ``runge_kutta_type = 41`` (``rk4``), as when the golden data were recorded.
 
-    The JAX arrays are 0-indexed; golden keys use 1-based indices.
-    Unused upper-triangular entries in ``a`` hold spval (1e36) matching Fortran.
+    The arrays are 0-based; golden keys use 1-based indices. Unused upper-triangular entries
+    in ``a`` hold spval (1e36) matching Fortran.
     """
-    rk_mod = _get("multilayer_canopy.MLRungeKuttaMod")
-    a, b, c = rk_mod.RungeKuttaIni()  # returns (a, b, c) — note order
-    nrk = len(b)  # number of stages from array length
+    a, b, c = _get("clm_ml.processes.integrators").TABLEAUS["rk4"]
+    nrk = len(b)
     out = {}
     for i in range(1, nrk + 1):
-        out[f"b_{i}"] = float(b[i - 1])  # 0-based access
+        out[f"b_{i}"] = float(b[i - 1])
         out[f"c_{i}"] = float(c[i - 1])
     for i in range(1, nrk + 1):
         for j in range(1, nrk + 1):
@@ -369,64 +312,51 @@ def _adapt_runge_kutta_ini(inp: dict) -> dict:
 
 
 def _adapt_nitrogen_scale(inp: dict) -> dict:
-    """
-    Per-layer nitrogen scaling (NitrogenScale).
-
-    This logic is inline inside CanopyNitrogenProfile in JAX.  We
-    implement the documented formulas directly so the golden values can
-    be verified without requiring full mlcanopy_type state initialization.
-
-    Formulas (Bonan et al. 2021, supplemental eqs. 6-12):
-
-      fn = exp(-kn*pai_above) * (1 - exp(-kn*dpai)) / kn
-
-      leaf_optics_type == 0:
-        fn_sun = clump / (kn + kb*clump)
-                 * exp(-kn*pai_above) * tbi * (1 - exp(-(kn+kb*clump)*dpai))
-        fn_sha = fn - fn_sun
-        nscale_sun = fn_sun / (fracsun * dpai)
-        nscale_sha = fn_sha / ((1-fracsun) * dpai)
-
-      leaf_optics_type == 1:
-        nscale_sun = nscale_sha = fn / dpai
-    """
-    kn = float(inp["kn"])
-    pai_above = float(inp["pai_above"])
-    dpai = float(inp["dpai"])
-    kb = float(inp["kb"])
-    clump_fac = float(inp["clump_fac"])
-    fracsun = float(inp["fracsun"])
-    tbi = float(inp["tbi"])
-    leaf_optics_type = int(inp["leaf_optics_type_in"])
-
-    if dpai <= 0.0:
+    """NitrogenScale: the sunlit and shaded nitrogen scaling factors of one layer
+    (``physics.nitrogen_profile.nitrogen_scale``); 0 without plant area, as Fortran."""
+    physics = _get("clm_ml.processes.nitrogen_profile")
+    if float(inp["dpai"]) <= 0.0:
         return {"nscale_sun": 0.0, "nscale_sha": 0.0}
+    vary = int(inp["leaf_optics_type_in"]) == 1
+    v = {k: jnp.asarray(float(inp[k])) for k in ("kn", "pai_above", "dpai", "kb", "tbi",
+                                                  "fracsun", "clump_fac")}  # fmt: skip
+    fn, fn_sun = physics.nitrogen_fractions(
+        v["kn"], v["pai_above"], v["dpai"], v["kb"], v["tbi"], v["clump_fac"],
+        vary_with_height=vary,
+    )  # fmt: skip
+    sun, sha = physics.nitrogen_scale(fn, fn_sun, v["dpai"], v["fracsun"], vary_with_height=vary)
+    return {"nscale_sun": float(sun), "nscale_sha": float(sha)}
 
-    # L'Hôpital limit as kn→0: exp(-kn*pai_above)*(1-exp(-kn*dpai))/kn → dpai
-    if kn == 0.0:
-        fn = dpai
-    else:
-        fn = math.exp(-kn * pai_above) * (1.0 - math.exp(-kn * dpai)) / kn
 
-    if leaf_optics_type == 0:
-        fn_sun = (
-            clump_fac
-            / (kn + kb * clump_fac)
-            * math.exp(-kn * pai_above)
-            * tbi
-            * (1.0 - math.exp(-(kn + kb * clump_fac) * dpai))
-        )
-        fn_sha = fn - fn_sun
-        nscale_sun = fn_sun / (fracsun * dpai) if fracsun > 0.0 else 0.0
-        nscale_sha = fn_sha / ((1.0 - fracsun) * dpai) if fracsun < 1.0 else 0.0
-    else:
-        nscale_sun = nscale_sha = fn / dpai
-
-    return {"nscale_sun": nscale_sun, "nscale_sha": nscale_sha}
+def _adapt_canopy_nitrogen_profile(inp: dict) -> dict:
+    """CanopyNitrogenProfile of a C3 canopy without acclimation, the decay coefficient
+    given (``kn_val``); the scaling factors are the leaf Vcmax25 over ``vcmax25top``."""
+    physics = _get("clm_ml.processes.nitrogen_profile")
+    n = len(inp["dpai"])
+    ncan = int(inp["ncan"])
+    layers = _get("clm_ml.state").PatchLayers(
+        n_layers=jnp.asarray(ncan), n_within=jnp.asarray(ncan), first_leafy=jnp.asarray(0),
+        dz=jnp.zeros(n), zs=jnp.zeros(n), zw=jnp.zeros(n + 1),
+    )  # fmt: skip
+    dpai = jnp.asarray(inp["dpai"], dtype=jnp.float64)
+    top = float(inp["vcmax25top"])
+    r = physics.canopy_nitrogen_profile(
+        layers, dpai, *(jnp.asarray(inp[k], dtype=jnp.float64) for k in ("kb", "tbi", "fracsun")),
+        float(inp["lai"]), float(inp["sai"]), 0.0, top, float(inp["clump_fac"]),
+        c3=True, acclimation=False, kn_val=float(inp["kn"]),
+        vary_with_height=int(inp["leaf_optics_type_in"]) == 1,
+    )  # fmt: skip
+    numerical = float(jnp.sum(r.vcmax25_profile * dpai))
+    out = {"numerical": numerical, "analytical": numerical - float(r.integration_error)}
+    for ic in range(ncan):
+        out[f"nscale_sun_{ic + 1:02d}"] = float(r.vcmax25_leaf[ic, 0]) / top
+        out[f"nscale_sha_{ic + 1:02d}"] = float(r.vcmax25_leaf[ic, 1]) / top
+        out[f"vcmax25_profile_{ic + 1:02d}"] = float(r.vcmax25_profile[ic])
+    return out
 
 
 def _adapt_shr_orb_params(inp: dict) -> dict:
-    shr_orb_mod = _get("clm_share.shr_orb_mod")
+    shr_orb_mod = _get("clm_ml.processes.orbit")
     # shr_orb_params returns (eccen, obliq, mvelp, obliqr, lambm0, mvelpp)
     eccen, obliq, mvelp, obliqr, lambm0, mvelpp = shr_orb_mod.shr_orb_params(int(inp["iyear_AD"]))
     return {
@@ -448,7 +378,7 @@ def _adapt_shr_orb_decl(inp: dict) -> dict:
     delta and eccf (from decl).
     shr_orb_params returns (eccen, obliq, mvelp, obliqr, lambm0, mvelpp).
     """
-    shr_orb_mod = _get("clm_share.shr_orb_mod")
+    shr_orb_mod = _get("clm_ml.processes.orbit")
     eccen, obliq, mvelp, obliqr, lambm0, mvelpp = shr_orb_mod.shr_orb_params(int(inp["iyear_AD"]))
     delta, eccf = shr_orb_mod.shr_orb_decl(float(inp["calday"]), eccen, mvelpp, lambm0, obliqr)
     return {
@@ -487,10 +417,9 @@ ADAPTERS: dict[str, Callable[[dict], dict]] = {
     "test_MLLeafHeatCapacityMod_LeafHeatCapacity.exe": _adapt_leaf_heat_capacity,
     "test_MLRungeKuttaMod_RungeKuttaIni.exe": _adapt_runge_kutta_ini,
     "test_MLCanopyNitrogenProfileMod_NitrogenScale.exe": _adapt_nitrogen_scale,
+    "test_MLCanopyNitrogenProfileMod_CanopyNitrogenProfile.exe": _adapt_canopy_nitrogen_profile,
     "test_shr_orb_mod_shr_orb_params.exe": _adapt_shr_orb_params,
     "test_shr_orb_mod_shr_orb_decl.exe": _adapt_shr_orb_decl,
-    # test_MLCanopyNitrogenProfileMod_CanopyNitrogenProfile.exe:
-    #   Requires full mlcanopy_type state initialization — covered separately.
 }
 
 

@@ -1,0 +1,591 @@
+# Values of CLM-ml v2's pftcon / MLpftcon tables with pftcon_val = 0.
+# CLM5 / CLM-ml v1 default parameters for PFTs 1-16.
+
+units:
+  vcmax25: umol m-2 s-1
+  iota: umol CO2 mol-1 H2O
+  gs_min: mol H2O m-2 s-1
+  g0_ball_berry: mol H2O m-2 s-1
+  g1_ball_berry: '-'
+  g0_medlyn: mol H2O m-2 s-1
+  g1_medlyn: kPa0.5
+  psi50_gs: MPa
+  shape_gs: '-'
+  c3_photosynthesis: '1'
+  plant_conductance: mmol H2O m-2 s-1 MPa-1
+  plant_capacitance: mmol H2O m-2 MPa-1
+  root_radius: m
+  root_density: g m-3
+  root_resistivity: MPa s g mmol-1 H2O
+  root_profile_beta: '-'
+  leaf_dimension: m
+  leaf_angle_index: '-'
+  sla_top: m2 gC-1
+  leaf_emissivity: '-'
+  clumping_index: '-'
+  leaf_reflectance: '-'
+  leaf_transmittance: '-'
+  stem_reflectance: '-'
+  stem_transmittance: '-'
+  zeta_max_stable: '-'
+pft:
+  needleleaf_evergreen_temperate_tree:
+    vcmax25: 62.5
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 2.35
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.976
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.01
+    sla_top: 0.01
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.07
+    - 0.35
+    leaf_transmittance:
+    - 0.05
+    - 0.1
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 1.0e+30
+  needleleaf_evergreen_boreal_tree:
+    vcmax25: 62.5
+    iota: 1500.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 2.35
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.943
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.01
+    sla_top: 0.008
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.07
+    - 0.35
+    leaf_transmittance:
+    - 0.05
+    - 0.1
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 1.0e+30
+  needleleaf_deciduous_boreal_tree:
+    vcmax25: 39.1
+    iota: 1500.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 2.35
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.943
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.01
+    sla_top: 0.024
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.07
+    - 0.35
+    leaf_transmittance:
+    - 0.05
+    - 0.1
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 1.0e+30
+  broadleaf_evergreen_tropical_tree:
+    vcmax25: 41.0
+    iota: 500.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 4.12
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.993
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.1
+    sla_top: 0.012
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.1
+    - 0.45
+    leaf_transmittance:
+    - 0.05
+    - 0.25
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 1.0e+30
+  broadleaf_evergreen_temperate_tree:
+    vcmax25: 61.4
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 4.12
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.966
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.1
+    sla_top: 0.012
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.1
+    - 0.45
+    leaf_transmittance:
+    - 0.05
+    - 0.25
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 1.0e+30
+  broadleaf_deciduous_tropical_tree:
+    vcmax25: 41.0
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 4.45
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.993
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.01
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.1
+    - 0.45
+    leaf_transmittance:
+    - 0.05
+    - 0.25
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 1.0e+30
+  broadleaf_deciduous_temperate_tree:
+    vcmax25: 57.7
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 4.45
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.966
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.25
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.1
+    - 0.45
+    leaf_transmittance:
+    - 0.05
+    - 0.25
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 1.0e+30
+  broadleaf_deciduous_boreal_tree:
+    vcmax25: 57.7
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 4.45
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.943
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.25
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.1
+    - 0.45
+    leaf_transmittance:
+    - 0.05
+    - 0.25
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 1.0e+30
+  broadleaf_evergreen_shrub:
+    vcmax25: 61.7
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 4.7
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.964
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.01
+    sla_top: 0.012
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.07
+    - 0.35
+    leaf_transmittance:
+    - 0.05
+    - 0.1
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 0.5
+  broadleaf_deciduous_temperate_shrub:
+    vcmax25: 54.0
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 4.7
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.964
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.25
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.1
+    - 0.45
+    leaf_transmittance:
+    - 0.05
+    - 0.25
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 0.5
+  broadleaf_deciduous_boreal_shrub:
+    vcmax25: 54.0
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 4.7
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 2500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.914
+    leaf_dimension: 0.04
+    leaf_angle_index: 0.25
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.1
+    - 0.45
+    leaf_transmittance:
+    - 0.05
+    - 0.25
+    stem_reflectance:
+    - 0.16
+    - 0.39
+    stem_transmittance:
+    - 0.001
+    - 0.001
+    zeta_max_stable: 0.5
+  c3_arctic_grass:
+    vcmax25: 78.2
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 2.22
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.914
+    leaf_dimension: 0.04
+    leaf_angle_index: -0.3
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.11
+    - 0.35
+    leaf_transmittance:
+    - 0.05
+    - 0.34
+    stem_reflectance:
+    - 0.31
+    - 0.53
+    stem_transmittance:
+    - 0.12
+    - 0.25
+    zeta_max_stable: 0.5
+  c3_non-arctic_grass:
+    vcmax25: 78.2
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 5.25
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.943
+    leaf_dimension: 0.04
+    leaf_angle_index: -0.3
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.11
+    - 0.35
+    leaf_transmittance:
+    - 0.05
+    - 0.34
+    stem_reflectance:
+    - 0.31
+    - 0.53
+    stem_transmittance:
+    - 0.12
+    - 0.25
+    zeta_max_stable: 0.5
+  c4_grass:
+    vcmax25: 51.6
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.04
+    g1_ball_berry: 4.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 1.62
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: false
+    plant_conductance: 4.0
+    plant_capacitance: 500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.943
+    leaf_dimension: 0.04
+    leaf_angle_index: -0.3
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.11
+    - 0.35
+    leaf_transmittance:
+    - 0.05
+    - 0.34
+    stem_reflectance:
+    - 0.31
+    - 0.53
+    stem_transmittance:
+    - 0.12
+    - 0.25
+    zeta_max_stable: 0.5
+  c3_crop:
+    vcmax25: 100.7
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 5.79
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.943
+    leaf_dimension: 0.04
+    leaf_angle_index: -0.3
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.11
+    - 0.35
+    leaf_transmittance:
+    - 0.05
+    - 0.34
+    stem_reflectance:
+    - 0.31
+    - 0.53
+    stem_transmittance:
+    - 0.12
+    - 0.25
+    zeta_max_stable: 0.5
+  c3_irrigated:
+    vcmax25: 100.7
+    iota: 750.0
+    gs_min: 0.002
+    g0_ball_berry: 0.01
+    g1_ball_berry: 9.0
+    g0_medlyn: 0.0001
+    g1_medlyn: 5.79
+    psi50_gs: -2.3
+    shape_gs: 40.0
+    c3_photosynthesis: true
+    plant_conductance: 4.0
+    plant_capacitance: 500.0
+    root_radius: 0.00029
+    root_density: 310000.0
+    root_resistivity: 25.0
+    root_profile_beta: 0.943
+    leaf_dimension: 0.04
+    leaf_angle_index: -0.3
+    sla_top: 0.03
+    leaf_emissivity: 0.98
+    clumping_index: 1.0
+    leaf_reflectance:
+    - 0.11
+    - 0.35
+    leaf_transmittance:
+    - 0.05
+    - 0.34
+    stem_reflectance:
+    - 0.31
+    - 0.53
+    stem_transmittance:
+    - 0.12
+    - 0.25
+    zeta_max_stable: 0.5
